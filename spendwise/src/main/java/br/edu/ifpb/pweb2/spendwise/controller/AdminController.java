@@ -5,9 +5,15 @@ import br.edu.ifpb.pweb2.spendwise.service.CorrentistaService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import br.edu.ifpb.pweb2.spendwise.model.Correntista;
+import br.edu.ifpb.pweb2.spendwise.service.CorrentistaService;
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/admin")
@@ -31,7 +37,11 @@ public class AdminController {
     }
 
     @PostMapping("/cadastrar")
-    public String salvarCorrentista(CorrentistaCadastroDTO correntista, Model model){
+    public String salvarCorrentista(@Valid @ModelAttribute("correntistaForm") CorrentistaCadastroDTO correntista, BindingResult bindingResult, Model model){
+        if (bindingResult.hasErrors()) {
+            return "admin/cadastroCorrentista";
+        }
+
         try {
             correntistaService.salvar(correntista);
 
