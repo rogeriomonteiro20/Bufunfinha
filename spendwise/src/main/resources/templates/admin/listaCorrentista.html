@@ -26,11 +26,17 @@
                 </p>
             </div>
 
-            <a href="/admin/cadastrar"
-               class="bg-blue-600 text-white px-5 py-3 rounded-lg
-                      font-medium hover:bg-blue-700 transition">
-                + Novo correntista
-            </a>
+            <div class="flex items-center gap-3">
+
+                <a href="/admin/cadastrar"
+                   class="bg-blue-600 text-white px-5 py-3 rounded-lg
+                          font-medium hover:bg-blue-700 transition">
+                    + Novo correntista
+                </a>
+
+                <div th:replace="~{fragments/logout :: logout}"></div>
+
+            </div>
 
         </div>
 

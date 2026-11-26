@@ -1,0 +1,9 @@
+<div th:fragment="logout" class="flex items-center">
+    <form th:action="@{/auth/logout}" method="post">
+        <button type="submit"
+                class="px-4 py-2 text-sm font-medium text-white
+                       bg-red-600 rounded-lg hover:bg-red-700 transition">
+            Sair
+        </button>
+    </form>
+</div>

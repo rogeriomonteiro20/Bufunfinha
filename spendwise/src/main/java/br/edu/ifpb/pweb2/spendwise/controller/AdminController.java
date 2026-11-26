@@ -1,7 +1,6 @@
 package br.edu.ifpb.pweb2.spendwise.controller;
 
-import br.edu.ifpb.pweb2.spendwise.model.Correntista;
-import br.edu.ifpb.pweb2.spendwise.repository.CorrentistaRepository;
+import br.edu.ifpb.pweb2.spendwise.model.dto.CorrentistaCadastroDTO;
 import br.edu.ifpb.pweb2.spendwise.service.CorrentistaService;
 
 import org.springframework.stereotype.Controller;
@@ -27,13 +26,12 @@ public class AdminController {
 
     @GetMapping("/cadastrar")
     public String cadastrarCorrentista(Model model) {
-        model.addAttribute("correntistaForm", new Correntista());
-
+        model.addAttribute("correntistaForm", new CorrentistaCadastroDTO());
         return "admin/cadastroCorrentista";
     }
 
     @PostMapping("/cadastrar")
-    public String salvarCorrentista(Correntista correntista, Model model) {
+    public String salvarCorrentista(CorrentistaCadastroDTO correntista, Model model){
         try {
             correntistaService.salvar(correntista);
 
