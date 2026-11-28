@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -88,6 +89,36 @@ public class AdminController {
         }
 
         try {
+            categoriaService.salvar(categoria);
+
+            return "redirect:/admin/categorias";
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("erro", e.getMessage());
+            model.addAttribute("categoriaForm", categoria);
+
+            return "admin/cadastroCategoria";
+        }
+    }
+    
+    @GetMapping("/categorias/editar/{id}")
+    public String editarCategoria(@PathVariable Long id, Model model) {
+        Categoria categoria = categoriaService.buscarPorId(id);
+
+        model.addAttribute("categoriaForm", categoria);
+
+        return "admin/cadastroCategoria";
+    }
+
+    @PostMapping("/categorias/editar/{id}")
+    public String atualizarCategoria(@PathVariable Long id, @Valid @ModelAttribute("categoriaForm") Categoria categoria, BindingResult bindingResult, Model model) {
+
+        if (bindingResult.hasErrors()) {
+            return "admin/cadastroCategoria";
+        }
+
+        try {
+            categoria.setId(id);
             categoriaService.salvar(categoria);
 
             return "redirect:/admin/categorias";

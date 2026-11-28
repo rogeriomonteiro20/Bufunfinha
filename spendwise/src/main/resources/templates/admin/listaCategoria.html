@@ -31,8 +31,7 @@
 
                 <div class="flex items-center gap-3">
 
-                    <a href="/admin/categorias/cadastrar"
-                       class="bg-blue-600 text-white px-5 py-3 rounded-lg
+                    <a href="/admin/categorias/cadastrar" class="bg-blue-600 text-white px-5 py-3 rounded-lg
                               font-medium hover:bg-blue-700 transition">
                         + Nova categoria
                     </a>
@@ -64,6 +63,9 @@
                         <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
                             Status
                         </th>
+                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                            Ações
+                        </th>
                     </tr>
                 </thead>
 
@@ -72,34 +74,33 @@
                     <tr th:each="categoria : ${categorias}"
                         class="border-t border-gray-100 hover:bg-gray-50 transition">
 
-                        <td class="px-8 py-4 text-gray-500"
-                            th:text="${categoria.id}">
+                        <td class="px-8 py-4 text-gray-500" th:text="${categoria.id}">
                         </td>
 
-                        <td class="px-8 py-4 font-medium text-gray-800"
-                            th:text="${categoria.nome}">
+                        <td class="px-8 py-4 font-medium text-gray-800" th:text="${categoria.nome}">
                         </td>
 
-                        <td class="px-8 py-4 text-gray-500"
-                            th:text="${categoria.natureza}">
+                        <td class="px-8 py-4 text-gray-500" th:text="${categoria.natureza}">
                         </td>
 
-                        <td class="px-8 py-4 text-gray-500"
-                            th:text="${categoria.ordem}">
+                        <td class="px-8 py-4 text-gray-500" th:text="${categoria.ordem}">
                         </td>
 
                         <td class="px-8 py-4">
-                            <span th:if="${categoria.ativo}"
-                                  class="text-green-600 font-medium">
+                            <span th:if="${categoria.ativo}" class="text-green-600 font-medium">
                                 Ativa
                             </span>
 
-                            <span th:unless="${categoria.ativo}"
-                                  class="text-red-600 font-medium">
+                            <span th:unless="${categoria.ativo}" class="text-red-600 font-medium">
                                 Inativa
                             </span>
                         </td>
-
+                        <td class="px-8 py-4">
+                            <a th:href="@{/admin/categorias/editar/{id}(id=${categoria.id})}"
+                                class="text-blue-600 hover:text-blue-800 font-medium transition">
+                                Editar
+                            </a>
+                        </td>
                     </tr>
 
                     <tr th:if="${#lists.isEmpty(categorias)}">

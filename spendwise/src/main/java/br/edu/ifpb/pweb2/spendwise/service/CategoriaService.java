@@ -21,13 +21,13 @@ public class CategoriaService {
     }
 
     public List<Categoria> listar() {
-        return categoriaRepository.findAll();
+        return categoriaRepository.findAllByOrderByIdAsc();
     }
 
     public Categoria salvar(Categoria categoria) {
         return categoriaRepository.save(categoria);
     }
-    
+
     public Categoria buscarPorId(Long id) {
 
         var categoria = categoriaRepository.findById(id);

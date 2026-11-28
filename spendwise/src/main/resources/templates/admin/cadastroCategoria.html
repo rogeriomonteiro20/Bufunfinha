@@ -18,8 +18,8 @@
         <div class="bg-white rounded-xl shadow-sm p-8">
 
             <div class="mb-8">
-                <h1 class="text-2xl font-bold text-gray-800">
-                    Cadastrar Categoria
+                <h1 class="text-2xl font-bold text-gray-800"
+                    th:text="${categoriaForm.id == null ? 'Cadastrar Categoria' : 'Editar Categoria'}">
                 </h1>
 
                 <p class="text-gray-500 mt-1">
@@ -27,97 +27,69 @@
                 </p>
             </div>
 
-            <div th:if="${erro}"
-                 class="mb-6 p-4 bg-red-100 border border-red-300 text-red-700 rounded-lg"
-                 th:text="${erro}">
+            <div th:if="${erro}" class="mb-6 p-4 bg-red-100 border border-red-300 text-red-700 rounded-lg"
+                th:text="${erro}">
             </div>
-
-            <form th:action="@{/admin/categorias/cadastrar}"
-                  th:object="${categoriaForm}"
-                  method="post"
-                  class="space-y-6">
+            <form
+                th:action="${categoriaForm.id == null} ? @{/admin/categorias/cadastrar} : @{/admin/categorias/editar/{id}(id=${categoriaForm.id})}"
+                th:object="${categoriaForm}" method="post" class="space-y-6">
 
                 <div>
-                    <label for="nome"
-                           class="block text-sm font-medium text-gray-700 mb-2">
+                    <label for="nome" class="block text-sm font-medium text-gray-700 mb-2">
                         Nome
                     </label>
 
-                    <input type="text"
-                           id="nome"
-                           th:field="*{nome}"
-                           placeholder="Digite o nome da categoria"
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg
+                    <input type="text" id="nome" th:field="*{nome}" placeholder="Digite o nome da categoria" class="w-full px-4 py-3 border border-gray-300 rounded-lg
                                   focus:outline-none focus:ring-2 focus:ring-blue-500
                                   focus:border-blue-500">
 
-                    <p class="text-red-500 text-sm mt-1"
-                       th:if="${#fields.hasErrors('nome')}"
-                       th:errors="*{nome}"></p>
+                    <p class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
                 </div>
 
                 <div>
-                    <label for="natureza"
-                           class="block text-sm font-medium text-gray-700 mb-2">
+                    <label for="natureza" class="block text-sm font-medium text-gray-700 mb-2">
                         Natureza
                     </label>
 
-                    <input type="text"
-                           id="natureza"
-                           th:field="*{natureza}"
-                           placeholder="Digite a natureza da categoria"
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg
+                    <input type="text" id="natureza" th:field="*{natureza}" placeholder="Digite a natureza da categoria"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg
                                   focus:outline-none focus:ring-2 focus:ring-blue-500
                                   focus:border-blue-500">
 
-                    <p class="text-red-500 text-sm mt-1"
-                       th:if="${#fields.hasErrors('natureza')}"
-                       th:errors="*{natureza}"></p>
+                    <p class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('natureza')}"
+                        th:errors="*{natureza}"></p>
                 </div>
 
                 <div>
-                    <label for="ordem"
-                           class="block text-sm font-medium text-gray-700 mb-2">
+                    <label for="ordem" class="block text-sm font-medium text-gray-700 mb-2">
                         Ordem
                     </label>
 
-                    <input type="number"
-                           id="ordem"
-                           th:field="*{ordem}"
-                           placeholder="Digite a ordem da categoria"
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg
+                    <input type="number" id="ordem" th:field="*{ordem}" placeholder="Digite a ordem da categoria" class="w-full px-4 py-3 border border-gray-300 rounded-lg
                                   focus:outline-none focus:ring-2 focus:ring-blue-500
                                   focus:border-blue-500">
 
-                    <p class="text-red-500 text-sm mt-1"
-                       th:if="${#fields.hasErrors('ordem')}"
-                       th:errors="*{ordem}"></p>
+                    <p class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('ordem')}" th:errors="*{ordem}"></p>
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <input type="checkbox"
-                           id="ativo"
-                           th:field="*{ativo}"
-                           class="w-5 h-5 text-blue-600 border-gray-300 rounded
+                    <input type="checkbox" id="ativo" th:field="*{ativo}" class="w-5 h-5 text-blue-600 border-gray-300 rounded
                                   focus:ring-blue-500">
 
-                    <label for="ativo"
-                           class="text-sm font-medium text-gray-700">
+                    <label for="ativo" class="text-sm font-medium text-gray-700">
                         Categoria ativa
                     </label>
                 </div>
 
-                <button type="submit"
-                        class="w-full bg-blue-600 text-white font-medium py-3
-                               rounded-lg hover:bg-blue-700 transition">
-                    Cadastrar
+                <button type="submit" class="w-full bg-blue-600 text-white font-medium py-3
+               rounded-lg hover:bg-blue-700 transition"
+                    th:text="${categoriaForm.id == null ? 'Cadastrar' : 'Salvar alterações'}">
                 </button>
 
             </form>
 
             <div class="mt-6 text-center">
-                <a href="/admin/categorias"
-                   class="text-blue-600 hover:text-blue-800 text-sm">
+                <a href="/admin/categorias" class="text-blue-600 hover:text-blue-800 text-sm">
                     Ver categorias cadastradas
                 </a>
             </div>
