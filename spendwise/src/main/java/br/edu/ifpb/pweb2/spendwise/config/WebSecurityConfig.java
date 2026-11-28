@@ -45,7 +45,7 @@ public class WebSecurityConfig {
                                     .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
 
                             if (isAdmin) {
-                                response.sendRedirect("/admin/correntistas");
+                                response.sendRedirect("/admin");
                             } else {
                                 String username = authentication.getName();
 

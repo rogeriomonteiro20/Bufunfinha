@@ -1,6 +1,7 @@
 package br.edu.ifpb.pweb2.spendwise.service;
 
 import br.edu.ifpb.pweb2.spendwise.model.Categoria;
+import br.edu.ifpb.pweb2.spendwise.model.Correntista;
 import br.edu.ifpb.pweb2.spendwise.repository.CategoriaRepository;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,14 @@ public class CategoriaService {
 
     public List<Categoria> listarAtivas() {
         return categoriaRepository.findByAtivoTrueOrderByOrdemAsc();
+    }
+
+    public List<Categoria> listar() {
+        return categoriaRepository.findAll();
+    }
+
+    public Categoria salvar(Categoria categoria) {
+        return categoriaRepository.save(categoria);
     }
     
     public Categoria buscarPorId(Long id) {

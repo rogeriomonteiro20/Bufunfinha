@@ -1,0 +1,9 @@
+<header th:fragment="header" class="w-full bg-white border-b border-gray-200">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+        <a href="/admin" class="text-2xl font-bold text-blue-600 hover:text-blue-700 transition">
+            Bufunfinha
+        </a>
+
+        <div th:replace="~{fragments/logout :: logout}"></div>
+    </div>
+</header>

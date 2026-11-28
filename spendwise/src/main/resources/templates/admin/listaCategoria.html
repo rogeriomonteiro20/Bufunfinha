@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <div class="max-w-5xl mx-auto px-6 py-12">
+
+        <div class="bg-white rounded-xl shadow-sm">
+
+            <div class="p-8 border-b border-gray-200 flex items-center justify-between">
+
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">
+                        Categorias
+                    </h1>
+
+                    <p class="text-gray-500 mt-1">
+                        Lista de categorias cadastradas.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+
+                    <a href="/admin/categorias/cadastrar"
+                       class="bg-blue-600 text-white px-5 py-3 rounded-lg
+                              font-medium hover:bg-blue-700 transition">
+                        + Nova categoria
+                    </a>
+
+                </div>
+
+            </div>
+
+            <table class="w-full">
+
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                            ID
+                        </th>
+
+                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                            Nome
+                        </th>
+
+                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                            Natureza
+                        </th>
+
+                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                            Ordem
+                        </th>
+
+                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                            Status
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="categoria : ${categorias}"
+                        class="border-t border-gray-100 hover:bg-gray-50 transition">
+
+                        <td class="px-8 py-4 text-gray-500"
+                            th:text="${categoria.id}">
+                        </td>
+
+                        <td class="px-8 py-4 font-medium text-gray-800"
+                            th:text="${categoria.nome}">
+                        </td>
+
+                        <td class="px-8 py-4 text-gray-500"
+                            th:text="${categoria.natureza}">
+                        </td>
+
+                        <td class="px-8 py-4 text-gray-500"
+                            th:text="${categoria.ordem}">
+                        </td>
+
+                        <td class="px-8 py-4">
+                            <span th:if="${categoria.ativo}"
+                                  class="text-green-600 font-medium">
+                                Ativa
+                            </span>
+
+                            <span th:unless="${categoria.ativo}"
+                                  class="text-red-600 font-medium">
+                                Inativa
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(categorias)}">
+                        <td colspan="5" class="px-8 py-12 text-center text-gray-500">
+                            Nenhuma categoria cadastrada.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

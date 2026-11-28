@@ -11,14 +11,7 @@
 
 <body class="bg-gray-100 min-h-screen">
 
-    <header class="w-full bg-white border-b border-gray-200">
-        <div class="px-6 py-4">
-            <a class="text-2xl font-bold text-blue-600 hover:text-blue-700 transition">
-                Bufunfinha
-            </a>
-        </div>
-    </header>
-
+    <div th:replace="~{fragments/header :: header}"></div>
     <div class="max-w-5xl mx-auto px-6 py-12">
 
         <div class="bg-white rounded-xl shadow-sm">
@@ -37,14 +30,10 @@
 
                 <div class="flex items-center gap-3">
 
-                    <a href="/admin/cadastrar"
-                       class="bg-blue-600 text-white px-5 py-3 rounded-lg
+                    <a href="/admin/correntistas/cadastrar" class="bg-blue-600 text-white px-5 py-3 rounded-lg
                               font-medium hover:bg-blue-700 transition">
                         + Novo correntista
                     </a>
-
-                    <div th:replace="~{fragments/logout :: logout}"></div>
-
                 </div>
 
             </div>
@@ -72,17 +61,15 @@
                     <tr th:each="correntista : ${correntistas}"
                         class="border-t border-gray-100 hover:bg-gray-50 transition">
 
-                        <td class="px-8 py-4 text-gray-500"
-                            th:text="${correntista.id}">
+                        <td class="px-8 py-4 text-gray-500" th:text="${correntista.id}">
                         </td>
 
-                        <td class="px-8 py-4 font-medium text-gray-800"
-                            th:text="${correntista.nome}">
+                        <td class="px-8 py-4 font-medium text-gray-800" th:text="${correntista.nome}">
                         </td>
 
                         <td class="px-8 py-4 text-gray-500"
                             th:text="${correntista.user != null ? correntista.user.username : 'Sem usuário'}">
-                        </td>                        
+                        </td>
 
                     </tr>
 
