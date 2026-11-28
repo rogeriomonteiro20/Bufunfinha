@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
@@ -61,6 +60,10 @@
                         <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
                             Nome
                         </th>
+
+                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                            User
+                        </th>
                     </tr>
                 </thead>
 
@@ -76,6 +79,10 @@
                         <td class="px-8 py-4 font-medium text-gray-800"
                             th:text="${correntista.nome}">
                         </td>
+
+                        <td class="px-8 py-4 text-gray-500"
+                            th:text="${correntista.user != null ? correntista.user.username : 'Sem usuário'}">
+                        </td>                        
 
                     </tr>
 

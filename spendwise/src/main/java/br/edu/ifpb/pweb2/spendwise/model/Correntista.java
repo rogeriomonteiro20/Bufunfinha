@@ -29,4 +29,7 @@ public class Correntista {
     @OneToMany(mappedBy = "correntista", cascade = CascadeType.ALL)
     @Builder.Default
     private List<Conta> contas = new ArrayList<>();
+
+    @OneToOne(mappedBy = "correntista")
+    private User user;
 }
