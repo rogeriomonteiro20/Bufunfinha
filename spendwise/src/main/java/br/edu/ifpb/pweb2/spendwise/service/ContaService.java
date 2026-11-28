@@ -2,7 +2,6 @@ package br.edu.ifpb.pweb2.spendwise.service;
 
 import br.edu.ifpb.pweb2.spendwise.model.Conta;
 import br.edu.ifpb.pweb2.spendwise.repository.ContaRepository;
-import br.edu.ifpb.pweb2.spendwise.model.Correntista;
 
 import org.springframework.stereotype.Service;
 

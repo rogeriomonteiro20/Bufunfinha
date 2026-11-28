@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import br.edu.ifpb.pweb2.spendwise.model.Categoria;
-import br.edu.ifpb.pweb2.spendwise.model.Correntista;
-import br.edu.ifpb.pweb2.spendwise.service.CorrentistaService;
 import jakarta.validation.Valid;
 
 @Controller

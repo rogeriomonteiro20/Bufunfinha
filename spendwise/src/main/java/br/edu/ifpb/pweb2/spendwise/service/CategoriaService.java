@@ -1,7 +1,6 @@
 package br.edu.ifpb.pweb2.spendwise.service;
 
 import br.edu.ifpb.pweb2.spendwise.model.Categoria;
-import br.edu.ifpb.pweb2.spendwise.model.Correntista;
 import br.edu.ifpb.pweb2.spendwise.repository.CategoriaRepository;
 import org.springframework.stereotype.Service;
 
