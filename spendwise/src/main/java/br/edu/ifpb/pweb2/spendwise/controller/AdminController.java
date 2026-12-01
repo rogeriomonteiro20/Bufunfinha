@@ -48,7 +48,7 @@ public class AdminController {
         try {
             correntistaService.salvar(correntista);
 
-            return "redirect:/admin/cadastrar";
+            return "redirect:/admin/correntistas/cadastrar";
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("erro", e.getMessage());

@@ -11,13 +11,7 @@
 
 <body class="bg-gray-100 min-h-screen">
 
-    <header class="w-full bg-white border-b border-gray-200">
-        <div class="px-6 py-4">
-            <a class="text-2xl font-bold text-blue-600 hover:text-blue-700 transition">
-                Bufunfinha
-            </a>
-        </div>
-    </header>
+    <div th:replace="~{fragments/header :: header}"></div>
 
     <div class="max-w-2xl mx-auto px-6 py-12">
 
@@ -38,7 +32,7 @@
                  th:text="${erro}">
             </div>
 
-            <form th:action="@{/admin/cadastrar}"
+            <form th:action="@{/admin/correntistas/cadastrar}"
                   th:object="${correntistaForm}"
                   method="post"
                   class="space-y-6">
