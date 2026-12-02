@@ -36,7 +36,7 @@ public class WebSecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
-                        .requestMatchers("/css/**", "/imagens/**", "/auth/login", "/error").permitAll()
+                        .requestMatchers("/css/**", "/imagens/**", "/auth/login",  "/acesso-negado").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/correntista/**").hasRole("CORRENTISTA")
                         .anyRequest().authenticated())
@@ -76,8 +76,9 @@ public class WebSecurityConfig {
                     logout.invalidateHttpSession(true);
                     logout.clearAuthentication(true);
                     logout.deleteCookies("JSESSIONID");
-                });
-
+                })
+                .exceptionHandling(exception -> exception
+                    .accessDeniedPage("/acesso-negado"));
         return http.build();
     }
 
