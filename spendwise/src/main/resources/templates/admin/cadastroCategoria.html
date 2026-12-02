@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastrar Categoria</title>
+    <title th:text="${categoriaForm.id == null ? 'Cadastrar Categoria' : 'Editar Categoria'}">Cadastrar Categoria</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -22,7 +22,8 @@
                     th:text="${categoriaForm.id == null ? 'Cadastrar Categoria' : 'Editar Categoria'}">
                 </h1>
 
-                <p class="text-gray-500 mt-1">
+                <p class="text-gray-500 mt-1"
+                   th:text="${categoriaForm.id == null ? 'Cadastre uma nova categoria no sistema.' : 'Atualize os dados da categoria.'}">
                     Cadastre uma nova categoria no sistema.
                 </p>
             </div>
@@ -33,6 +34,8 @@
             <form
                 th:action="${categoriaForm.id == null} ? @{/admin/categorias/cadastrar} : @{/admin/categorias/editar/{id}(id=${categoriaForm.id})}"
                 th:object="${categoriaForm}" method="post" class="space-y-6">
+
+                <input type="hidden" th:if="${categoriaForm.id != null}" th:field="*{id}">
 
                 <div>
                     <label for="nome" class="block text-sm font-medium text-gray-700 mb-2">
@@ -51,10 +54,15 @@
                         Natureza
                     </label>
 
-                    <input type="text" id="natureza" th:field="*{natureza}" placeholder="Digite a natureza da categoria"
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg
-                                  focus:outline-none focus:ring-2 focus:ring-blue-500
-                                  focus:border-blue-500">
+                    <select id="natureza" th:field="*{natureza}"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white
+                               focus:outline-none focus:ring-2 focus:ring-blue-500
+                               focus:border-blue-500">
+                        <option value="">Selecione a natureza</option>
+                        <option value="ENTRADA">Entrada</option>
+                        <option value="SAIDA">Saída</option>
+                        <option value="INVESTIMENTO">Investimento</option>
+                    </select>
 
                     <p class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('natureza')}"
                         th:errors="*{natureza}"></p>
@@ -65,7 +73,7 @@
                         Ordem
                     </label>
 
-                    <input type="number" id="ordem" th:field="*{ordem}" placeholder="Digite a ordem da categoria" class="w-full px-4 py-3 border border-gray-300 rounded-lg
+                    <input type="number" id="ordem" min="0" th:field="*{ordem}" placeholder="Digite a ordem da categoria" class="w-full px-4 py-3 border border-gray-300 rounded-lg
                                   focus:outline-none focus:ring-2 focus:ring-blue-500
                                   focus:border-blue-500">
 
@@ -89,7 +97,7 @@
             </form>
 
             <div class="mt-6 text-center">
-                <a href="/admin/categorias" class="text-blue-600 hover:text-blue-800 text-sm">
+                <a th:href="@{/admin/categorias}" class="text-blue-600 hover:text-blue-800 text-sm">
                     Ver categorias cadastradas
                 </a>
             </div>

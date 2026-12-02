@@ -15,7 +15,7 @@
 
     <div class="max-w-5xl mx-auto px-6 py-12">
 
-        <div class="bg-white rounded-xl shadow-sm">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
 
             <div class="p-8 border-b border-gray-200 flex items-center justify-between">
 
@@ -31,13 +31,17 @@
 
                 <div class="flex items-center gap-3">
 
-                    <a href="/admin/categorias/cadastrar" class="bg-blue-600 text-white px-5 py-3 rounded-lg
+                    <a th:href="@{/admin/categorias/cadastrar}" class="bg-blue-600 text-white px-5 py-3 rounded-lg
                               font-medium hover:bg-blue-700 transition">
                         + Nova categoria
                     </a>
 
                 </div>
 
+            </div>
+
+            <div th:if="${erro}" class="mx-8 mt-6 p-4 bg-red-100 border border-red-300 text-red-700 rounded-lg"
+                th:text="${erro}">
             </div>
 
             <table class="w-full">
@@ -80,7 +84,22 @@
                         <td class="px-8 py-4 font-medium text-gray-800" th:text="${categoria.nome}">
                         </td>
 
-                        <td class="px-8 py-4 text-gray-500" th:text="${categoria.natureza}">
+                        <td class="px-8 py-4">
+                            <span th:if="${#strings.equalsIgnoreCase(categoria.natureza, 'ENTRADA')}"
+                                  class="px-2.5 py-1 text-xs font-medium bg-green-100 text-green-700 rounded-full">
+                                Entrada
+                            </span>
+                            <span th:if="${#strings.equalsIgnoreCase(categoria.natureza, 'SAIDA') or #strings.equalsIgnoreCase(categoria.natureza, 'SAÍDA')}"
+                                  class="px-2.5 py-1 text-xs font-medium bg-red-100 text-red-700 rounded-full">
+                                Saída
+                            </span>
+                            <span th:if="${#strings.equalsIgnoreCase(categoria.natureza, 'INVESTIMENTO')}"
+                                  class="px-2.5 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
+                                Investimento
+                            </span>
+                            <span th:if="${!#strings.equalsIgnoreCase(categoria.natureza, 'ENTRADA') and !#strings.equalsIgnoreCase(categoria.natureza, 'SAIDA') and !#strings.equalsIgnoreCase(categoria.natureza, 'SAÍDA') and !#strings.equalsIgnoreCase(categoria.natureza, 'INVESTIMENTO')}"
+                                  class="text-gray-500" th:text="${categoria.natureza}">
+                            </span>
                         </td>
 
                         <td class="px-8 py-4 text-gray-500" th:text="${categoria.ordem}">
@@ -104,7 +123,7 @@
                     </tr>
 
                     <tr th:if="${#lists.isEmpty(categorias)}">
-                        <td colspan="5" class="px-8 py-12 text-center text-gray-500">
+                        <td colspan="6" class="px-8 py-12 text-center text-gray-500">
                             Nenhuma categoria cadastrada.
                         </td>
                     </tr>
@@ -112,6 +131,8 @@
                 </tbody>
 
             </table>
+
+            <div th:replace="~{fragments/paginacao :: paginacao(${pagina}, '/admin/categorias')}"></div>
 
         </div>
 

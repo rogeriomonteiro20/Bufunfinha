@@ -2,6 +2,8 @@ package br.edu.ifpb.pweb2.spendwise.service;
 
 import br.edu.ifpb.pweb2.spendwise.model.Categoria;
 import br.edu.ifpb.pweb2.spendwise.repository.CategoriaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,10 +22,20 @@ public class CategoriaService {
     }
 
     public List<Categoria> listar() {
-        return categoriaRepository.findAllByOrderByIdAsc();
+        return categoriaRepository.findAllOrdenadas();
+    }
+
+    public Page<Categoria> listarPaginado(Pageable pageable) {
+        return categoriaRepository.findAllOrdenadas(pageable);
     }
 
     public Categoria salvar(Categoria categoria) {
+        if (categoria.getNome() != null) {
+            categoria.setNome(categoria.getNome().trim());
+        }
+        if (categoria.getNatureza() != null) {
+            categoria.setNatureza(normalizarNatureza(categoria.getNatureza()));
+        }
         return categoriaRepository.save(categoria);
     }
 
@@ -36,5 +48,22 @@ public class CategoriaService {
         }
 
         return categoria.get();
+    }
+
+    public static String normalizarNatureza(String natureza) {
+        if (natureza == null) {
+            return null;
+        }
+        String valor = natureza.trim().toUpperCase();
+        if ("SAÍDA".equals(valor) || "S".equals(valor)) {
+            return "SAIDA";
+        }
+        if ("E".equals(valor)) {
+            return "ENTRADA";
+        }
+        if ("I".equals(valor)) {
+            return "INVESTIMENTO";
+        }
+        return valor;
     }
 }
