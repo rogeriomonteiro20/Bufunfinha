@@ -14,7 +14,9 @@ import jakarta.persistence.Table;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "authorities")
@@ -29,6 +31,8 @@ public class Authority {
     @MapsId("username")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "username")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private User user;
 
     @Embeddable

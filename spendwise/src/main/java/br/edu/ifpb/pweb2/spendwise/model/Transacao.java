@@ -1,10 +1,9 @@
 package br.edu.ifpb.pweb2.spendwise.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import lombok.*;
 
@@ -31,26 +30,32 @@ public class Transacao {
     private String descricao;
 
     @NotNull(message = "Valor obrigatório")
-    @Positive (message = "O valor deve ser maior que zero")
+    @Positive(message = "O valor deve ser maior que zero")
     private BigDecimal valor;
 
     @NotNull(message = "Data obrigatória")
-    @DateTimeFormat (pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate data;
 
-    @NotEmpty (message = "Movimento obrigatório")
+    @NotBlank(message = "Movimento obrigatório")
+    @Pattern(regexp = "^(\\s*|ENTRADA|SAIDA)$", message = "Movimento inválido")
     private String movimento;
 
     @ManyToOne
     @JoinColumn(name = "conta_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Conta conta;
 
-    @Valid 
     @ManyToOne
     @JoinColumn(name = "categoria_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Categoria categoria;
 
     @OneToMany(mappedBy = "transacao", cascade = CascadeType.ALL)
     @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Comentario> comentarios = new ArrayList<>();
 }

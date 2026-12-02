@@ -19,5 +19,7 @@ public class Comentario {
 
     @ManyToOne
     @JoinColumn(name = "transacao_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Transacao transacao;
 }

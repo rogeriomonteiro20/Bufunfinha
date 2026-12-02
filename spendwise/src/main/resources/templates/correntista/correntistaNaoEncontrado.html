@@ -3,23 +3,34 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Correntista não encontrado</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro não encontrado</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
     <div th:replace="~{fragments/header :: header}"></div>
 
-<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <main class="flex-1 flex items-center justify-center px-6">
+        <div class="bg-white rounded-xl shadow-sm p-10 text-center max-w-md w-full">
 
-    <div class="bg-white rounded-xl shadow-sm p-10 text-center max-w-md">
+            <h1 class="text-2xl font-bold text-gray-900 mb-3"
+                th:text="${mensagemErro != null ? 'Registro não encontrado' : 'Correntista não encontrado'}">
+                Correntista não encontrado
+            </h1>
 
-        <h1 class="text-2xl font-bold text-gray-900 mb-3">
-            Correntista não encontrado
-        </h1>
+            <p class="text-gray-500 mb-6"
+               th:text="${mensagemErro != null ? mensagemErro : 'Não existe nenhum correntista cadastrado com esse ID.'}">
+                Não existe nenhum correntista cadastrado com esse ID.
+            </p>
 
-        <p class="text-gray-500 mb-6">
-            Não existe nenhum correntista cadastrado com esse ID.
-        </p>
-    </div>
+            <a th:href="@{/}"
+               class="inline-block bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition text-sm font-medium">
+                Voltar ao início
+            </a>
+        </div>
+    </main>
 
 </body>
 

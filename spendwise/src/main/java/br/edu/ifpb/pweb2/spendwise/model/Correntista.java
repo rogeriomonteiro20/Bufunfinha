@@ -28,8 +28,12 @@ public class Correntista {
 
     @OneToMany(mappedBy = "correntista", cascade = CascadeType.ALL)
     @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Conta> contas = new ArrayList<>();
 
     @OneToOne(mappedBy = "correntista")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private User user;
 }

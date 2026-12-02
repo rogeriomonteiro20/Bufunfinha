@@ -9,10 +9,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<div th:replace="~{fragments/header :: header}"></div>
-
-
 <body class="bg-gray-100 min-h-screen">
+
+    <div th:replace="~{fragments/header :: header}"></div>
 
     <div class="max-w-2xl mx-auto px-6 py-12">
 
@@ -26,6 +25,11 @@
                 <p class="text-gray-500 mt-1">
                     Cadastre uma nova conta ou cartão de crédito.
                 </p>
+            </div>
+
+            <div th:if="${erro}"
+                 class="mb-6 p-4 bg-red-100 border border-red-300 text-red-700 rounded-lg"
+                 th:text="${erro}">
             </div>
 
             <form th:action="@{/correntista/{id}/cadastrar(id=${id})}" th:object="${contaForm}" method="post"
@@ -72,7 +76,7 @@
                     <p class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></p>
                 </div>
 
-                <div>
+                <div id="diaFechamentoGroup">
                     <label for="diaFechamento" class="block text-sm font-medium text-gray-700 mb-2">
                         Dia de fechamento
                     </label>
@@ -106,6 +110,25 @@
         </div>
 
     </div>
+
+    <script>
+        (function () {
+            const tipoSelect = document.getElementById('tipo');
+            const diaGroup = document.getElementById('diaFechamentoGroup');
+            const diaInput = document.getElementById('diaFechamento');
+
+            function atualizarDiaFechamento() {
+                const isCartao = tipoSelect.value === 'CARTAO';
+                diaGroup.style.display = isCartao ? '' : 'none';
+                if (!isCartao) {
+                    diaInput.value = '';
+                }
+            }
+
+            tipoSelect.addEventListener('change', atualizarDiaFechamento);
+            atualizarDiaFechamento();
+        })();
+    </script>
 
 </body>
 

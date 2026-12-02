@@ -9,10 +9,10 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-    <div th:replace="~{fragments/header :: header}"></div>
-
 
 <body class="bg-gray-100 min-h-screen">
+
+    <div th:replace="~{fragments/header :: header}"></div>
 
     <div class="max-w-2xl mx-auto px-6 py-12">
 
@@ -64,7 +64,7 @@
                         Valor
                     </label>
 
-                    <input type="number" step="0.01" th:field="*{valor}" class="w-full border border-gray-300 rounded-lg px-4 py-3
+                    <input type="number" step="0.01" min="0.01" th:field="*{valor}" class="w-full border border-gray-300 rounded-lg px-4 py-3
                               focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="0,00">
                     <p class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></p>
                 </div>
@@ -126,7 +126,8 @@
                         </option>
 
                         <option th:each="categoria : ${categorias}" th:value="${categoria.id}"
-                            th:text="${categoria.nome}">
+                            th:text="${categoria.nome}"
+                            th:selected="${categoriaId != null and categoria.id == categoriaId}">
                         </option>
 
                     </select>
@@ -141,9 +142,11 @@
 
                     <textarea name="comentarioTexto"
                               rows="3"
+                              maxlength="255"
                               class="w-full border border-gray-300 rounded-lg px-4 py-3
                                      focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
-                              placeholder="Escreva uma observação para esta transação..."></textarea>
+                              placeholder="Escreva uma observação para esta transação..."
+                              th:text="${comentarioTexto != null ? comentarioTexto : ''}"></textarea>
                 </div>
 
                 <!-- Mensagem de erro -->
