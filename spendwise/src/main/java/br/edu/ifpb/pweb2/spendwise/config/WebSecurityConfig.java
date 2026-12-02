@@ -2,9 +2,12 @@ package br.edu.ifpb.pweb2.spendwise.config;
 
 import javax.sql.DataSource;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -21,7 +24,7 @@ import br.edu.ifpb.pweb2.spendwise.repository.UserRepository;
 public class WebSecurityConfig {
 
     private final DataSource dataSource;
-    UserRepository userRepository;
+    private final UserRepository userRepository;
 
     public WebSecurityConfig(DataSource dataSource, UserRepository userRepository) {
         this.dataSource = dataSource;
@@ -32,7 +35,8 @@ public class WebSecurityConfig {
     protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/imagens/**", "/auth/login").permitAll()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
+                        .requestMatchers("/css/**", "/imagens/**", "/auth/login", "/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/correntista/**").hasRole("CORRENTISTA")
                         .anyRequest().authenticated())
@@ -51,13 +55,24 @@ public class WebSecurityConfig {
 
                                 Long id = userRepository.buscarIdCorrentistaPorUsername(username);
 
-                                response.sendRedirect("/correntista/" + id);
+                                if (id == null) {
+                                    response.sendRedirect("/auth/login?error");
+                                } else {
+                                    response.sendRedirect("/correntista/" + id);
+                                }
+                            }
+                        })
+                        .failureHandler((request, response, exception) -> {
+                            if (exception instanceof DisabledException) {
+                                response.sendRedirect("/auth/login?blocked");
+                            } else {
+                                response.sendRedirect("/auth/login?error");
                             }
                         })
                         .permitAll())
                 .logout(logout -> {
                     logout.logoutUrl("/auth/logout");
-                    logout.logoutSuccessUrl("/auth/login");
+                    logout.logoutSuccessUrl("/auth/login?logout");
                     logout.invalidateHttpSession(true);
                     logout.clearAuthentication(true);
                     logout.deleteCookies("JSESSIONID");
