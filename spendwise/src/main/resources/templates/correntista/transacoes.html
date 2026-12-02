@@ -4,166 +4,353 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transações</title>
+    <title>Extrato da Conta</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-    <div th:replace="~{fragments/header :: header}"></div>
-
 
 <body class="bg-gray-100 min-h-screen">
 
+    <div th:replace="~{fragments/header :: header}"></div>
 
+    <div class="max-w-6xl mx-auto px-6 py-10">
 
-    <div class="max-w-5xl mx-auto px-6 py-12">
-
-        <div class="flex items-center justify-between mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
+                <a th:href="@{/correntista/{id}/contas(id=${correntistaId})}"
+                   class="inline-block mb-2 text-sm text-blue-600 hover:text-blue-700 transition">
+                    &larr; Voltar para contas
+                </a>
 
-                <h1 class="text-2xl font-bold text-gray-800">
-                    Transações
-                </h1>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h1 class="text-2xl font-bold text-gray-800"
+                        th:text="${conta.tipo != null and conta.tipo.name() == 'CARTAO' ? 'Cartão de Crédito' : 'Conta Corrente'}">
+                        Conta Corrente
+                    </h1>
 
-                <p class="text-gray-500 mt-1">
-                    Conta:
-                    <span class="font-medium text-gray-700" th:text="${conta.descricao}">
+                    <span class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700"
+                          th:text="${conta.descricao}">
                         Minha conta
                     </span>
+
+                    <span class="text-sm text-gray-500" th:text="${'Nº ' + conta.numero}">
+                        Nº 3212-1
+                    </span>
+                </div>
+
+                <p class="text-sm text-gray-500 mt-1" th:if="${correntista != null}" th:text="${correntista.nome}">
                 </p>
             </div>
 
-            <a th:href="@{/correntista/{correntistaId}/conta/{contaId}/transacao/cadastrar(
-                    correntistaId=${correntistaId},
-                    contaId=${conta.id})}" class="bg-blue-600 text-white px-5 py-3 rounded-lg
-                  hover:bg-blue-700 transition">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/correntista/{correntistaId}/orcamento(correntistaId=${correntistaId}, contaId=${conta.id})}"
+                   class="bg-white border border-gray-300 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                    Orçamento anual
+                </a>
 
-                Nova transação
-
-            </a>
-
-        </div>
-        <a th:href="@{/correntista/{id}/contas(id=${correntistaId})}"
-            class="inline-block mb-3 text-blue-600 hover:text-blue-700 transition">
-            &larr; Voltar para contas
-        </a>
-
-
-        <!-- Caso não existam transações -->
-
-        <div th:if="${#lists.isEmpty(transacoes)}" class="bg-white rounded-xl shadow-sm p-10 text-center">
-
-            <h2 class="text-lg font-semibold text-gray-700">
-                Nenhuma transação cadastrada.
-            </h2>
-
-            <p class="text-gray-500 mt-2">
-                Cadastre uma transação para começar a movimentar sua conta.
-            </p>
-
-            <a th:href="@{/correntista/{correntistaId}/conta/{contaId}/transacao/cadastrar(
-                    correntistaId=${correntistaId},
-                    contaId=${conta.id})}" class="inline-block mt-6 bg-blue-600 text-white
-                  px-5 py-3 rounded-lg hover:bg-blue-700 transition">
-
-                Cadastrar transação
-
-            </a>
-
+                <a th:href="@{/correntista/{correntistaId}/conta/{contaId}/transacao/cadastrar(
+                        correntistaId=${correntistaId},
+                        contaId=${conta.id})}"
+                   class="bg-blue-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+                    + Nova transação
+                </a>
+            </div>
         </div>
 
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <div th:if="${erroFiltro}"
+                 class="mb-4 p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-sm"
+                 th:text="${erroFiltro}">
+            </div>
 
-        <!-- Lista de transações -->
+            <div class="flex flex-col lg:flex-row lg:items-end gap-4">
+                <form th:action="@{/correntista/{correntistaId}/conta/{contaId}(correntistaId=${correntistaId}, contaId=${conta.id})}"
+                      method="get"
+                      class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label for="mes" class="block text-xs font-semibold text-gray-600 mb-1.5">Mês</label>
+                        <select id="mes" name="mes" onchange="this.form.submit()"
+                                class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Período personalizado</option>
+                            <option value="1" th:selected="${mesSelecionado == 1}">Janeiro</option>
+                            <option value="2" th:selected="${mesSelecionado == 2}">Fevereiro</option>
+                            <option value="3" th:selected="${mesSelecionado == 3}">Março</option>
+                            <option value="4" th:selected="${mesSelecionado == 4}">Abril</option>
+                            <option value="5" th:selected="${mesSelecionado == 5}">Maio</option>
+                            <option value="6" th:selected="${mesSelecionado == 6}">Junho</option>
+                            <option value="7" th:selected="${mesSelecionado == 7}">Julho</option>
+                            <option value="8" th:selected="${mesSelecionado == 8}">Agosto</option>
+                            <option value="9" th:selected="${mesSelecionado == 9}">Setembro</option>
+                            <option value="10" th:selected="${mesSelecionado == 10}">Outubro</option>
+                            <option value="11" th:selected="${mesSelecionado == 11}">Novembro</option>
+                            <option value="12" th:selected="${mesSelecionado == 12}">Dezembro</option>
+                        </select>
+                    </div>
 
-        <div th:unless="${#lists.isEmpty(transacoes)}" class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div>
+                        <label for="ano" class="block text-xs font-semibold text-gray-600 mb-1.5">Ano</label>
+                        <input type="number" id="ano" name="ano" th:value="${anoSelecionado}" min="2000" max="2100"
+                               class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <input type="hidden" name="size" th:value="${pagina.size}">
+                </form>
+
+                <span class="hidden lg:inline-block text-xs font-semibold text-gray-400 pb-2.5 px-1">OU</span>
+
+                <form th:action="@{/correntista/{correntistaId}/conta/{contaId}(correntistaId=${correntistaId}, contaId=${conta.id})}"
+                      method="get"
+                      class="flex flex-wrap items-end gap-3 flex-1">
+                    <div>
+                        <label for="dataInicio" class="block text-xs font-semibold text-gray-600 mb-1.5">Data início</label>
+                        <input type="date" id="dataInicio" name="dataInicio"
+                               th:value="${dataInicio != null ? #temporals.format(dataInicio, 'yyyy-MM-dd') : ''}"
+                               required
+                               class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="dataFim" class="block text-xs font-semibold text-gray-600 mb-1.5">Data fim</label>
+                        <input type="date" id="dataFim" name="dataFim"
+                               th:value="${dataFim != null ? #temporals.format(dataFim, 'yyyy-MM-dd') : ''}"
+                               required
+                               class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <input type="hidden" name="size" th:value="${pagina.size}">
+
+                    <button type="submit"
+                            class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+                        Filtrar
+                    </button>
+
+                    <a th:href="@{/correntista/{correntistaId}/conta/{contaId}(correntistaId=${correntistaId}, contaId=${conta.id})}"
+                       class="px-3 py-2 rounded-lg border border-gray-300 text-sm text-gray-600 hover:bg-gray-50 transition">
+                        Mês atual
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Entradas no período</p>
+                <p class="text-xl font-bold text-green-600 mt-1"
+                   th:text="${'R$ ' + #numbers.formatDecimal(extrato.totalEntradas, 1, 'POINT', 2, 'COMMA')}">
+                    R$ 0,00
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Saídas no período</p>
+                <p class="text-xl font-bold text-red-600 mt-1"
+                   th:text="${'R$ ' + #numbers.formatDecimal(extrato.totalSaidas, 1, 'POINT', 2, 'COMMA')}">
+                    R$ 0,00
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Saldo final</p>
+                <p class="text-xl font-bold mt-1"
+                   th:classappend="${extrato.saldoFinal.signum() < 0 ? 'text-red-600' : 'text-gray-900'}"
+                   th:text="${'R$ ' + #numbers.formatDecimal(extrato.saldoFinal, 1, 'POINT', 2, 'COMMA')}">
+                    R$ 0,00
+                </p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
 
             <div class="overflow-x-auto">
-
                 <table class="w-full">
-
-                    <thead class="bg-gray-50 border-b">
-
+                    <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
-
-                            <th class="text-left px-6 py-4 text-sm font-semibold text-gray-600">
-                                Descrição
-                            </th>
-
-                            <th class="text-left px-6 py-4 text-sm font-semibold text-gray-600">
-                                Valor
-                            </th>
-
-                            <th class="text-left px-6 py-4 text-sm font-semibold text-gray-600">
+                            <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-600">
                                 Data
                             </th>
-
-                            <th class="text-left px-6 py-4 text-sm font-semibold text-gray-600">
-                                Movimento
-                            </th>
-
-                            <th class="text-left px-6 py-4 text-sm font-semibold text-gray-600">
+                            <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-600">
                                 Categoria
                             </th>
-
-                            <th></th>
-
+                            <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-600">
+                                Descrição
+                            </th>
+                            <th class="text-right px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-600">
+                                Valor
+                            </th>
+                            <th class="text-right px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-600">
+                                Saldo
+                            </th>
+                            <th class="text-right px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-600">
+                                Operações
+                            </th>
                         </tr>
-
                     </thead>
 
+                    <tbody class="divide-y divide-gray-100">
+                        <tr class="bg-gray-50/80 font-semibold text-gray-700">
+                            <td colspan="4" class="px-6 py-3.5 text-sm">
+                                Saldo inicial
+                            </td>
+                            <td class="px-6 py-3.5 text-sm text-right"
+                                th:classappend="${extrato.saldoInicial.signum() < 0 ? 'text-red-600' : 'text-gray-800'}"
+                                th:text="${'R$ ' + #numbers.formatDecimal(extrato.saldoInicial, 1, 'POINT', 2, 'COMMA')}">
+                                R$ 0,00
+                            </td>
+                            <td class="px-6 py-3.5"></td>
+                        </tr>
 
-                    <tbody class="divide-y">
+                        <tr th:each="item : ${itensExtrato}"
+                            th:classappend="${item.possuiComentario ? 'bg-amber-50/50 border-l-4 border-l-amber-400' : ''}"
+                            class="hover:bg-gray-50 transition">
 
-                        <tr th:each="transacao : ${transacoes}" class="hover:bg-gray-50">
-
-                            <td class="px-6 py-4 text-gray-800" th:text="${transacao.descricao}">
-                                Compra
+                            <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap"
+                                th:text="${item.transacao.data != null ? #temporals.format(item.transacao.data, 'dd/MM/yyyy') : ''}">
                             </td>
 
-                            <td class="px-6 py-4 text-gray-800"
-                                th:text="${#numbers.formatDecimal(transacao.valor, 1, 'POINT', 2, 'COMMA')}">
-                                R$ 100,00
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-700"
+                                      th:text="${item.transacao.categoria != null ? item.transacao.categoria.nome : 'Sem categoria'}">
+                                </span>
                             </td>
 
-                            <td class="px-6 py-4 text-gray-600" th:text="${transacao.data}">
-                                27/09/2026
+                            <td class="px-6 py-4 text-sm text-gray-800">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-medium" th:text="${item.transacao.descricao}"></span>
+
+                                    <button type="button"
+                                            th:if="${item.possuiComentario}"
+                                            onclick="abrirModalComentario(this)"
+                                            th:attr="data-descricao=${item.transacao.descricao},
+                                                     data-comentario=${item.comentario.texto},
+                                                     data-editar-url=@{/correntista/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/editar(
+                                                        correntistaId=${correntistaId},
+                                                        contaId=${conta.id},
+                                                        transacaoId=${item.transacao.id})}"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-800 rounded-full hover:bg-amber-200 transition">
+                                        Ver comentário
+                                    </button>
+                                </div>
                             </td>
 
-                            <td class="px-6 py-4 text-gray-600" th:text="${transacao.movimento}">
-                                SAIDA
+                            <td class="px-6 py-4 text-sm font-semibold text-right whitespace-nowrap"
+                                th:classappend="${item.transacao.movimento == 'ENTRADA' ? 'text-green-600' : 'text-red-600'}"
+                                th:text="${(item.transacao.movimento == 'ENTRADA' ? '+ R$ ' : '- R$ ') + #numbers.formatDecimal(item.transacao.valor, 1, 'POINT', 2, 'COMMA')}">
                             </td>
 
-                            <td class="px-6 py-4 text-gray-600"
-                                th:text="${transacao.categoria != null ? transacao.categoria.nome : 'Sem categoria'}">
-                                Alimentação
+                            <td class="px-6 py-4 text-sm font-medium text-right whitespace-nowrap"
+                                th:classappend="${item.saldoApos.signum() < 0 ? 'text-red-600' : 'text-gray-800'}"
+                                th:text="${'R$ ' + #numbers.formatDecimal(item.saldoApos, 1, 'POINT', 2, 'COMMA')}">
                             </td>
 
-                            <!-- Caneta -->
-
-                            <td class="px-6 py-4 text-right">
-
-                                <a th:href="@{/correntista/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/editar(
-                                    correntistaId=${correntistaId},
-                                    contaId=${conta.id},
-                                    transacaoId=${transacao.id})}" class="text-gray-400 hover:text-gray-700 transition"
-                                    title="Editar">
-
-                                    ✎
-
+                            <td class="px-6 py-4 text-right whitespace-nowrap space-x-3">
+                                <a th:if="${item.possuiComentario}"
+                                   th:href="@{/correntista/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/editar#comentario(
+                                        correntistaId=${correntistaId},
+                                        contaId=${conta.id},
+                                        transacaoId=${item.transacao.id})}"
+                                   class="text-amber-600 hover:text-amber-800 text-sm font-medium transition"
+                                   title="Ir para comentário">
+                                    Comentário
                                 </a>
 
+                                <a th:href="@{/correntista/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/editar(
+                                        correntistaId=${correntistaId},
+                                        contaId=${conta.id},
+                                        transacaoId=${item.transacao.id})}"
+                                   class="text-blue-600 hover:text-blue-800 text-sm font-medium transition"
+                                   title="Editar transação">
+                                    Editar
+                                </a>
                             </td>
 
                         </tr>
 
+                        <tr th:if="${#lists.isEmpty(itensExtrato)}">
+                            <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500">
+                                Nenhuma transação encontrada no período de
+                                <span class="font-medium text-gray-700" th:text="${#temporals.format(dataInicio, 'dd/MM/yyyy')}"></span>
+                                a
+                                <span class="font-medium text-gray-700" th:text="${#temporals.format(dataFim, 'dd/MM/yyyy')}"></span>.
+                            </td>
+                        </tr>
+
+                        <tr class="bg-gray-50 font-bold text-gray-800 border-t-2 border-gray-200">
+                            <td colspan="4" class="px-6 py-4 text-sm">
+                                Saldo final
+                            </td>
+                            <td class="px-6 py-4 text-sm text-right"
+                                th:classappend="${extrato.saldoFinal.signum() < 0 ? 'text-red-600' : 'text-gray-900'}"
+                                th:text="${'R$ ' + #numbers.formatDecimal(extrato.saldoFinal, 1, 'POINT', 2, 'COMMA')}">
+                                R$ 0,00
+                            </td>
+                            <td class="px-6 py-4"></td>
+                        </tr>
                     </tbody>
-
                 </table>
-
             </div>
+
+            <div th:replace="~{fragments/paginacao :: paginacaoExtrato(
+                    ${pagina},
+                    ${'/correntista/' + correntistaId + '/conta/' + conta.id},
+                    ${#temporals.format(dataInicio, 'yyyy-MM-dd')},
+                    ${#temporals.format(dataFim, 'yyyy-MM-dd')},
+                    ${null},
+                    ${null})}"></div>
 
         </div>
 
     </div>
+
+    <div id="modalComentario"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <div class="flex items-start justify-between gap-4 mb-3">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800">Comentário da transação</h2>
+                    <p id="modalDescricao" class="text-sm text-gray-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="fecharModalComentario()"
+                        class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+            </div>
+
+            <div class="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-gray-800 whitespace-pre-wrap"
+                 id="modalTexto"></div>
+
+            <div class="mt-5 flex justify-end gap-3">
+                <button type="button" onclick="fecharModalComentario()"
+                        class="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                    Fechar
+                </button>
+                <a id="modalEditarLink" href="#"
+                   class="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition">
+                    Editar / excluir comentário
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalComentario(btn) {
+            const modal = document.getElementById('modalComentario');
+            document.getElementById('modalDescricao').textContent = btn.dataset.descricao || '';
+            document.getElementById('modalTexto').textContent = btn.dataset.comentario || '';
+            document.getElementById('modalEditarLink').href = (btn.dataset.editarUrl || '#') + '#comentario';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalComentario() {
+            const modal = document.getElementById('modalComentario');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('modalComentario').addEventListener('click', function (e) {
+            if (e.target === this) {
+                fecharModalComentario();
+            }
+        });
+    </script>
 
 </body>
 

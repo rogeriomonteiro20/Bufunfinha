@@ -6,7 +6,12 @@ import br.edu.ifpb.pweb2.spendwise.repository.ComentarioRepository;
 import br.edu.ifpb.pweb2.spendwise.repository.TransacaoRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ComentarioService {
@@ -25,6 +30,11 @@ public class ComentarioService {
             throw new IllegalArgumentException("O comentário não pode ser vazio.");
         }
 
+        String textoLimpo = texto.trim();
+        if (textoLimpo.length() > 255) {
+            throw new IllegalArgumentException("O comentário deve ter no máximo 255 caracteres.");
+        }
+
         Transacao transacao = transacaoRepository.findById(transacaoId)
                 .orElseThrow(() -> new IllegalArgumentException("Transação não encontrada."));
 
@@ -35,7 +45,7 @@ public class ComentarioService {
         }
 
         Comentario novoComentario = Comentario.builder()
-                .texto(texto.trim())
+                .texto(textoLimpo)
                 .transacao(transacao)
                 .build();
 
@@ -48,10 +58,15 @@ public class ComentarioService {
             throw new IllegalArgumentException("O comentário não pode ser vazio.");
         }
 
+        String textoLimpo = novoTexto.trim();
+        if (textoLimpo.length() > 255) {
+            throw new IllegalArgumentException("O comentário deve ter no máximo 255 caracteres.");
+        }
+
         Comentario comentario = comentarioRepository.findById(comentarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Comentário não encontrado."));
 
-        comentario.setTexto(novoTexto.trim());
+        comentario.setTexto(textoLimpo);
 
         return comentarioRepository.save(comentario);
     }
@@ -67,5 +82,17 @@ public class ComentarioService {
 
     public Optional<Comentario> buscarPorTransacao(Long transacaoId) {
         return comentarioRepository.findByTransacaoId(transacaoId);
+    }
+
+    public Map<Long, Comentario> buscarMapaPorTransacoes(List<Long> transacaoIds) {
+        if (transacaoIds == null || transacaoIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return comentarioRepository.findByTransacaoIdIn(transacaoIds).stream()
+                .filter(c -> c.getTransacao() != null && c.getTransacao().getId() != null)
+                .collect(Collectors.toMap(
+                        c -> c.getTransacao().getId(),
+                        Function.identity(),
+                        (primeiro, segundo) -> primeiro));
     }
 }
