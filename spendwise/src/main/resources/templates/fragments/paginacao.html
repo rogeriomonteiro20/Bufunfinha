@@ -1,0 +1,103 @@
+<div th:fragment="paginacao(pagina, baseUrl)"
+     th:if="${pagina != null and pagina.totalElements > 0}"
+     class="px-6 py-4 border-t border-gray-200 bg-gray-50/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+
+    <p class="text-sm text-gray-600">
+        Página <span class="font-semibold text-gray-800" th:text="${pagina.number + 1}">1</span>
+        de <span class="font-semibold text-gray-800" th:text="${pagina.totalPages}">1</span>
+        (<span th:text="${pagina.totalElements}">0</span> registros)
+    </p>
+
+    <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 text-sm text-gray-600">
+            <span>Por página:</span>
+            <a th:each="tam : ${ {5, 10, 20} }"
+               th:href="@{${baseUrl}(page=0, size=${tam})}"
+               th:text="${tam}"
+               th:classappend="${pagina.size == tam ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}"
+               class="px-2.5 py-1 rounded-md border text-xs font-medium transition">
+            </a>
+        </div>
+
+        <nav th:if="${pagina.totalPages > 1}" class="flex items-center gap-1" aria-label="Paginação">
+            <a th:if="${pagina.hasPrevious()}"
+               th:href="@{${baseUrl}(page=${pagina.number - 1}, size=${pagina.size})}"
+               class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition">
+                Anterior
+            </a>
+            <span th:unless="${pagina.hasPrevious()}"
+                  class="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed">
+                Anterior
+            </span>
+
+            <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+               th:href="@{${baseUrl}(page=${i}, size=${pagina.size})}"
+               th:text="${i + 1}"
+               th:classappend="${i == pagina.number ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}"
+               class="px-3 py-1.5 text-sm rounded-lg border font-medium transition">
+            </a>
+
+            <a th:if="${pagina.hasNext()}"
+               th:href="@{${baseUrl}(page=${pagina.number + 1}, size=${pagina.size})}"
+               class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition">
+                Próxima
+            </a>
+            <span th:unless="${pagina.hasNext()}"
+                  class="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed">
+                Próxima
+            </span>
+        </nav>
+    </div>
+</div>
+
+<div th:fragment="paginacaoExtrato(pagina, baseUrl, dataInicio, dataFim, mes, ano)"
+     th:if="${pagina != null and pagina.totalElements > 0}"
+     class="px-6 py-4 border-t border-gray-200 bg-gray-50/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+
+    <p class="text-sm text-gray-600">
+        Página <span class="font-semibold text-gray-800" th:text="${pagina.number + 1}">1</span>
+        de <span class="font-semibold text-gray-800" th:text="${pagina.totalPages}">1</span>
+        (<span th:text="${pagina.totalElements}">0</span> transações no período)
+    </p>
+
+    <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 text-sm text-gray-600">
+            <span>Por página:</span>
+            <a th:each="tam : ${ {5, 10, 20} }"
+               th:href="@{${baseUrl}(page=0, size=${tam}, dataInicio=${dataInicio}, dataFim=${dataFim}, mes=${mes}, ano=${ano})}"
+               th:text="${tam}"
+               th:classappend="${pagina.size == tam ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}"
+               class="px-2.5 py-1 rounded-md border text-xs font-medium transition">
+            </a>
+        </div>
+
+        <nav th:if="${pagina.totalPages > 1}" class="flex items-center gap-1" aria-label="Paginação">
+            <a th:if="${pagina.hasPrevious()}"
+               th:href="@{${baseUrl}(page=${pagina.number - 1}, size=${pagina.size}, dataInicio=${dataInicio}, dataFim=${dataFim}, mes=${mes}, ano=${ano})}"
+               class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition">
+                Anterior
+            </a>
+            <span th:unless="${pagina.hasPrevious()}"
+                  class="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed">
+                Anterior
+            </span>
+
+            <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+               th:href="@{${baseUrl}(page=${i}, size=${pagina.size}, dataInicio=${dataInicio}, dataFim=${dataFim}, mes=${mes}, ano=${ano})}"
+               th:text="${i + 1}"
+               th:classappend="${i == pagina.number ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}"
+               class="px-3 py-1.5 text-sm rounded-lg border font-medium transition">
+            </a>
+
+            <a th:if="${pagina.hasNext()}"
+               th:href="@{${baseUrl}(page=${pagina.number + 1}, size=${pagina.size}, dataInicio=${dataInicio}, dataFim=${dataFim}, mes=${mes}, ano=${ano})}"
+               class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition">
+                Próxima
+            </a>
+            <span th:unless="${pagina.hasNext()}"
+                  class="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed">
+                Próxima
+            </span>
+        </nav>
+    </div>
+</div>

@@ -12,9 +12,10 @@
 <body class="bg-gray-100 min-h-screen">
 
     <div th:replace="~{fragments/header :: header}"></div>
+
     <div class="max-w-5xl mx-auto px-6 py-12">
 
-        <div class="bg-white rounded-xl shadow-sm">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
 
             <div class="p-8 border-b border-gray-200 flex items-center justify-between">
 
@@ -29,8 +30,7 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-
-                    <a href="/admin/correntistas/cadastrar" class="bg-blue-600 text-white px-5 py-3 rounded-lg
+                    <a th:href="@{/admin/correntistas/cadastrar}" class="bg-blue-600 text-white px-5 py-3 rounded-lg
                               font-medium hover:bg-blue-700 transition">
                         + Novo correntista
                     </a>
@@ -38,50 +38,109 @@
 
             </div>
 
-            <table class="w-full">
+            <div th:if="${sucesso}"
+                 class="mx-8 mt-6 p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm"
+                 th:text="${sucesso}">
+            </div>
 
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
-                            ID
-                        </th>
+            <div th:if="${erro}"
+                 class="mx-8 mt-6 p-4 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm"
+                 th:text="${erro}">
+            </div>
 
-                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
-                            Nome
-                        </th>
+            <div class="overflow-x-auto">
+                <table class="w-full">
 
-                        <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
-                            User
-                        </th>
-                    </tr>
-                </thead>
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                                ID
+                            </th>
 
-                <tbody>
+                            <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                                Nome
+                            </th>
 
-                    <tr th:each="correntista : ${correntistas}"
-                        class="border-t border-gray-100 hover:bg-gray-50 transition">
+                            <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                                Usuário
+                            </th>
 
-                        <td class="px-8 py-4 text-gray-500" th:text="${correntista.id}">
-                        </td>
+                            <th class="text-left px-8 py-4 text-sm font-semibold text-gray-600">
+                                Status
+                            </th>
 
-                        <td class="px-8 py-4 font-medium text-gray-800" th:text="${correntista.nome}">
-                        </td>
+                            <th class="text-right px-8 py-4 text-sm font-semibold text-gray-600">
+                                Ações
+                            </th>
+                        </tr>
+                    </thead>
 
-                        <td class="px-8 py-4 text-gray-500"
-                            th:text="${correntista.user != null ? correntista.user.username : 'Sem usuário'}">
-                        </td>
+                    <tbody>
 
-                    </tr>
+                        <tr th:each="correntista : ${correntistas}"
+                            class="border-t border-gray-100 hover:bg-gray-50 transition">
 
-                    <tr th:if="${#lists.isEmpty(correntistas)}">
-                        <td colspan="2" class="px-8 py-12 text-center text-gray-500">
-                            Nenhum correntista cadastrado.
-                        </td>
-                    </tr>
+                            <td class="px-8 py-4 text-gray-500" th:text="${correntista.id}">
+                            </td>
 
-                </tbody>
+                            <td class="px-8 py-4 font-medium text-gray-800" th:text="${correntista.nome}">
+                            </td>
 
-            </table>
+                            <td class="px-8 py-4 text-gray-500"
+                                th:text="${correntista.user != null ? correntista.user.username : 'Sem usuário'}">
+                            </td>
+
+                            <td class="px-8 py-4">
+                                <span th:if="${correntista.user != null and correntista.user.enabled == true}"
+                                      class="px-2.5 py-1 text-xs font-medium bg-green-100 text-green-700 rounded-full">
+                                    Ativo
+                                </span>
+                                <span th:if="${correntista.user != null and correntista.user.enabled != true}"
+                                      class="px-2.5 py-1 text-xs font-medium bg-red-100 text-red-700 rounded-full">
+                                    Bloqueado
+                                </span>
+                                <span th:if="${correntista.user == null}"
+                                      class="text-xs text-gray-400">
+                                    Sem acesso
+                                </span>
+                            </td>
+
+                            <td class="px-8 py-4 text-right">
+                                <form th:if="${correntista.user != null and correntista.user.enabled == true}"
+                                      th:action="@{/admin/correntistas/{id}/bloquear(id=${correntista.id}, page=${pagina != null ? pagina.number : 0}, size=${pagina != null ? pagina.size : 10})}"
+                                      method="post"
+                                      class="inline">
+                                    <button type="submit"
+                                            class="px-3.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition">
+                                        Bloquear
+                                    </button>
+                                </form>
+
+                                <form th:if="${correntista.user != null and correntista.user.enabled != true}"
+                                      th:action="@{/admin/correntistas/{id}/desbloquear(id=${correntista.id}, page=${pagina != null ? pagina.number : 0}, size=${pagina != null ? pagina.size : 10})}"
+                                      method="post"
+                                      class="inline">
+                                    <button type="submit"
+                                            class="px-3.5 py-1.5 text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition">
+                                        Desbloquear
+                                    </button>
+                                </form>
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(correntistas)}">
+                            <td colspan="5" class="px-8 py-12 text-center text-gray-500">
+                                Nenhum correntista cadastrado.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div th:replace="~{fragments/paginacao :: paginacao(${pagina}, '/admin/correntistas')}"></div>
 
         </div>
 

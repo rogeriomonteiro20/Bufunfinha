@@ -68,6 +68,10 @@
                            class="w-full px-4 py-3 border border-gray-300 rounded-lg
                                   focus:outline-none focus:ring-2 focus:ring-blue-500
                                   focus:border-blue-500">
+
+                    <p class="text-red-500 text-sm mt-1"
+                       th:if="${#fields.hasErrors('username')}"
+                       th:errors="*{username}"></p>
                 </div>
 
                 <div>
@@ -83,6 +87,10 @@
                            class="w-full px-4 py-3 border border-gray-300 rounded-lg
                                   focus:outline-none focus:ring-2 focus:ring-blue-500
                                   focus:border-blue-500">
+
+                    <p class="text-red-500 text-sm mt-1"
+                       th:if="${#fields.hasErrors('password')}"
+                       th:errors="*{password}"></p>
                 </div>
 
                 <button type="submit"
@@ -94,7 +102,7 @@
             </form>
 
             <div class="mt-6 text-center">
-                <a href="/admin/correntistas"
+                <a th:href="@{/admin/correntistas}"
                    class="text-blue-600 hover:text-blue-800 text-sm">
                     Ver correntistas cadastrados
                 </a>
