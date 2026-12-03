@@ -23,7 +23,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasProperty;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -81,13 +84,12 @@ class CorrentistaControllerTest {
     }
 
     @Test
-    void deveCarregarComentarioExistenteNaEdicaoDaTransacao() throws Exception {
+    void deveCarregarTextoDoComentarioSelecionadoParaEdicao() throws Exception {
         var correntista = new Correntista();
         correntista.setId(1L);
 
         var conta = new Conta();
         conta.setId(2L);
-        conta.setDescricao("Principal");
         conta.setCorrentista(correntista);
 
         var transacao = new Transacao();
@@ -95,28 +97,36 @@ class CorrentistaControllerTest {
         transacao.setDescricao("Compra no mercado");
         transacao.setConta(conta);
 
-        var categoria = new Categoria();
-        categoria.setId(10L);
-        categoria.setNome("Alimentação");
-        categoria.setAtivo(true);
+        var primeiroComentario = Comentario.builder()
+                .id(4L)
+                .texto("Compra da semana")
+                .transacao(transacao)
+                .build();
 
-        transacao.setCategoria(categoria);
+        var comentarioEscolhido = Comentario.builder()
+                .id(5L)
+                .texto("Inclui os produtos de limpeza")
+                .transacao(transacao)
+                .build();
+
+        var comentarios = List.of(primeiroComentario, comentarioEscolhido);
+        var pagina = new PageImpl<>(comentarios, PageRequest.of(0, 3), comentarios.size());
 
         when(userRepository.buscarIdCorrentistaPorUsername("joao")).thenReturn(1L);
-        when(correntistaService.buscarPorId(1L)).thenReturn(correntista);
         when(contaService.buscarPorId(2L)).thenReturn(conta);
         when(transacaoService.buscarPorId(3L)).thenReturn(transacao);
-        when(categoriaService.listarAtivas()).thenReturn(List.of(categoria));
-        when(comentarioService.buscarPorTransacao(3L))
-                .thenReturn(Optional.of(Comentario.builder()
-                        .texto("Comentário da transação")
-                        .build()));
+        when(comentarioService.listarPorTransacao(eq(3L), any(Pageable.class)))
+                .thenReturn(pagina);
+        when(comentarioService.buscarNaTransacao(3L, 5L)).thenReturn(comentarioEscolhido);
 
-        mockMvc.perform(get("/correntista/1/conta/2/transacao/3/editar")
+        mockMvc.perform(get("/correntista/1/conta/2/transacao/3/comentarios")
+                        .param("editar", "5")
                         .with(user("joao").roles("CORRENTISTA")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("correntista/editarTransacao"))
-                .andExpect(model().attribute("comentarioTexto", "Comentário da transação"));
+                .andExpect(view().name("correntista/comentarios"))
+                .andExpect(model().attribute("comentarioEmEdicao", comentarioEscolhido))
+                .andExpect(model().attribute("comentarioForm",
+                        hasProperty("texto", equalTo("Inclui os produtos de limpeza"))));
     }
 
     @Test
@@ -272,7 +282,7 @@ class CorrentistaControllerTest {
     }
 
     @Test
-    void devePreservarCategoriaEComentarioQuandoValidacaoDeTransacaoFalhar() throws Exception {
+    void devePreservarCategoriaEGruposQuandoDescricaoDaTransacaoForInvalida() throws Exception {
         var correntista = new Correntista();
         correntista.setId(1L);
 
@@ -284,12 +294,15 @@ class CorrentistaControllerTest {
         var categoria = new Categoria();
         categoria.setId(10L);
         categoria.setNome("Alimentação");
+        categoria.setNatureza("SAIDA");
         categoria.setAtivo(true);
+
+        var grupos = Map.of("Saídas", List.of(categoria));
 
         when(userRepository.buscarIdCorrentistaPorUsername("joao")).thenReturn(1L);
         when(correntistaService.buscarPorId(1L)).thenReturn(correntista);
         when(contaService.buscarPorId(2L)).thenReturn(conta);
-        when(categoriaService.listarAtivas()).thenReturn(List.of(categoria));
+        when(categoriaService.listarAtivasPorNatureza()).thenReturn(grupos);
 
         mockMvc.perform(post("/correntista/1/conta/2/transacao/cadastrar")
                         .with(user("joao").roles("CORRENTISTA"))
@@ -298,12 +311,11 @@ class CorrentistaControllerTest {
                         .param("valor", "50.00")
                         .param("data", "2026-12-01")
                         .param("movimento", "SAIDA")
-                        .param("categoriaId", "10")
-                        .param("comentarioTexto", "Observação importante"))
+                        .param("categoriaId", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("correntista/cadastroTransacao"))
                 .andExpect(model().attributeHasFieldErrors("transacaoForm", "descricao"))
                 .andExpect(model().attribute("categoriaId", 10L))
-                .andExpect(model().attribute("comentarioTexto", "Observação importante"));
+                .andExpect(model().attribute("categoriasPorNatureza", grupos));
     }
 }
