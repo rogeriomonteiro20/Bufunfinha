@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comentários da transação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-100">
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="mx-auto max-w-2xl space-y-6 px-6 py-10">
+    <header>
+        <a th:href="@{/correntista/{c}/conta/{a}(c=${correntistaId}, a=${contaId})}"
+           class="text-sm text-blue-700 hover:underline">
+            &larr; Voltar ao extrato
+        </a>
+
+        <h1 class="mt-2 text-2xl font-bold text-gray-900">Comentários da transação</h1>
+        <p class="mt-1 text-gray-600" th:text="${transacao.descricao}"></p>
+    </header>
+
+    <section class="rounded-xl bg-white p-6 shadow-sm">
+        <p th:if="${erro != null}" th:text="${erro}" role="alert"
+           class="mb-3 text-sm text-red-700"></p>
+
+        <form th:if="${comentarioEmEdicao == null}" method="post" th:object="${comentarioForm}"
+              th:action="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios(
+                      c=${correntistaId}, a=${contaId}, t=${transacao.id})}">
+            <input type="hidden" name="page" th:value="${pagina.number}">
+
+            <label for="novoTexto" class="block font-semibold">Adicionar comentário</label>
+            <textarea id="novoTexto" th:field="*{texto}" rows="4"
+                      class="mt-3 w-full rounded-lg border border-gray-300 px-3 py-2"></textarea>
+
+            <p class="mt-1 text-sm text-red-500"
+               th:if="${#fields.hasErrors('texto')}"
+               th:errors="*{texto}"></p>
+
+            <button type="submit"
+                    class="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">
+                Salvar
+            </button>
+        </form>
+
+        <form th:if="${comentarioEmEdicao != null}" method="post" th:object="${comentarioForm}"
+              th:action="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios/{id}/editar(
+                      c=${correntistaId}, a=${contaId}, t=${transacao.id}, id=${comentarioEmEdicao.id})}">
+            <input type="hidden" name="page" th:value="${pagina.number}">
+
+            <label for="textoEditado" class="block font-semibold">Editar comentário</label>
+            <textarea id="textoEditado" th:field="*{texto}" rows="4"
+                      class="mt-3 w-full rounded-lg border border-gray-300 px-3 py-2"></textarea>
+
+            <p class="mt-1 text-sm text-red-500"
+               th:if="${#fields.hasErrors('texto')}"
+               th:errors="*{texto}"></p>
+
+
+            <div class="mt-3 flex items-center gap-4">
+                <button type="submit"
+                        class="rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">
+                    Salvar alteração
+                </button>
+
+                <a th:href="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios(
+                           c=${correntistaId}, a=${contaId}, t=${transacao.id}, page=${pagina.number})}"
+                   class="text-sm text-blue-700 hover:underline">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+
+    </section>
+
+    <section class="overflow-hidden rounded-xl bg-white shadow-sm">
+        <div class="p-6">
+            <h2 class="font-semibold">Comentários cadastrados</h2>
+
+            <p th:if="${#lists.isEmpty(comentarios)}" class="mt-3 text-gray-600">
+                Esta transação ainda não tem comentários.
+            </p>
+
+            <ul class="mt-3 divide-y divide-gray-200">
+                <li th:each="comentario : ${comentarios}" class="space-y-2 py-4">
+                    <p class="whitespace-pre-wrap break-words" th:text="${comentario.texto}"></p>
+
+                    <div class="flex items-center gap-4 text-sm">
+                        <a th:href="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios(
+                                   c=${correntistaId}, a=${contaId}, t=${transacao.id},
+                                   editar=${comentario.id}, page=${pagina.number})}"
+                           class="text-blue-700 hover:underline">
+                            Editar
+                        </a>
+
+                        <form method="post"
+                              th:action="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios/{id}/excluir(
+                                      c=${correntistaId}, a=${contaId}, t=${transacao.id}, id=${comentario.id})}"
+                              onsubmit="return confirm('Excluir este comentário?')">
+                            <input type="hidden" name="page" th:value="${pagina.number}">
+
+                            <button type="submit" class="text-red-700 hover:underline">
+                                Excluir
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <footer class="flex flex-col items-center justify-between gap-4 border-t border-gray-200
+                           bg-gray-50/70 px-6 py-4 sm:flex-row sm:flex-wrap">
+            <p th:if="${pagina.totalPages > 0}" class="text-sm text-gray-600">
+                Página <span class="font-semibold text-gray-800" th:text="${pagina.number + 1}"></span>
+                de <span class="font-semibold text-gray-800" th:text="${pagina.totalPages}"></span>
+                (<span th:text="${pagina.totalElements}"></span>
+                <span th:text="${pagina.totalElements == 1 ? 'comentário' : 'comentários'}"></span>)
+            </p>
+
+            <nav aria-label="Paginação dos comentários"
+                 class="flex flex-wrap items-center justify-center gap-1 sm:ml-auto">
+                <a th:if="${pagina.hasPrevious()}"
+                   th:href="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios(
+                           c=${correntistaId}, a=${contaId}, t=${transacao.id}, page=${pagina.number - 1})}"
+                   class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm
+                              text-gray-700 transition hover:bg-gray-100">
+                    Anterior
+                </a>
+                <span th:unless="${pagina.hasPrevious()}" aria-disabled="true"
+                      class="cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100
+                                 px-3 py-1.5 text-sm text-gray-400">
+                        Anterior
+                    </span>
+
+                <th:block th:if="${pagina.totalPages > 0}"
+                          th:with="inicio=${T(java.lang.Math).max(0, T(java.lang.Math).min(pagina.number - 2, pagina.totalPages - 5))},
+                   fim=${T(java.lang.Math).min(inicio + 4, pagina.totalPages - 1)}">
+
+                    <a th:each="i : ${#numbers.sequence(inicio, fim)}"
+                       th:href="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios(
+           c=${correntistaId}, a=${contaId}, t=${transacao.id}, page=${i})}"
+                       th:text="${i + 1}"
+                       th:attr="aria-label=|Página ${i + 1}|, aria-current=${i == pagina.number ? 'page' : null}"
+                       th:classappend="${i == pagina.number
+           ? 'bg-blue-600 text-white border-blue-600'
+           : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}"
+                       class="rounded-lg border px-3 py-1.5 text-sm font-medium transition">
+                    </a>
+                </th:block>
+
+                <a th:if="${pagina.hasNext()}"
+                   th:href="@{/correntista/{c}/conta/{a}/transacao/{t}/comentarios(
+                           c=${correntistaId}, a=${contaId}, t=${transacao.id}, page=${pagina.number + 1})}"
+                   class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm
+                              text-gray-700 transition hover:bg-gray-100">
+                    Próxima
+                </a>
+                <span th:unless="${pagina.hasNext()}" aria-disabled="true"
+                      class="cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100
+                                 px-3 py-1.5 text-sm text-gray-400">
+                        Próxima
+                    </span>
+            </nav>
+        </footer>
+    </section>
+</main>
+</body>
+</html>

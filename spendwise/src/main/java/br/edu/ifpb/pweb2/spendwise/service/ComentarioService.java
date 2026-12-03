@@ -4,6 +4,8 @@ import br.edu.ifpb.pweb2.spendwise.model.Comentario;
 import br.edu.ifpb.pweb2.spendwise.model.Transacao;
 import br.edu.ifpb.pweb2.spendwise.repository.ComentarioRepository;
 import br.edu.ifpb.pweb2.spendwise.repository.TransacaoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -38,11 +40,6 @@ public class ComentarioService {
         Transacao transacao = transacaoRepository.findById(transacaoId)
                 .orElseThrow(() -> new IllegalArgumentException("Transação não encontrada."));
 
-        
-        Optional<Comentario> comentarioExistente = comentarioRepository.findByTransacaoId(transacaoId);
-        if (comentarioExistente.isPresent()) {
-            throw new IllegalStateException("Esta transação já possui um comentário. Use a edição.");
-        }
 
         Comentario novoComentario = Comentario.builder()
                 .texto(textoLimpo)
@@ -81,7 +78,7 @@ public class ComentarioService {
 
 
     public Optional<Comentario> buscarPorTransacao(Long transacaoId) {
-        return comentarioRepository.findByTransacaoId(transacaoId);
+        return comentarioRepository.findFirstByTransacao_IdOrderByIdAsc(transacaoId);
     }
 
     public Map<Long, Comentario> buscarMapaPorTransacoes(List<Long> transacaoIds) {
@@ -94,5 +91,35 @@ public class ComentarioService {
                         c -> c.getTransacao().getId(),
                         Function.identity(),
                         (primeiro, segundo) -> primeiro));
+    }
+
+    public Page<Comentario> listarPorTransacao(Long transacaoId, Pageable pageable) {
+        return comentarioRepository.findAllByTransacao_IdOrderByIdAsc(transacaoId, pageable);
+    }
+
+    public Comentario buscarNaTransacao(Long transacaoId, Long comentarioId) {
+        return comentarioRepository.findByIdAndTransacao_Id(comentarioId, transacaoId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Comentário não encontrado nesta transação."));
+    }
+
+    public Comentario atualizar(Long transacaoId, Long comentarioId, String novoTexto) {
+        if (novoTexto == null || novoTexto.isBlank()) {
+            throw new IllegalArgumentException("O comentário não pode ser vazio.");
+        }
+
+        String textoLimpo = novoTexto.trim();
+        if (textoLimpo.length() > 255) {
+            throw new IllegalArgumentException("O comentário deve ter no máximo 255 caracteres.");
+        }
+
+        Comentario comentario = buscarNaTransacao(transacaoId, comentarioId);
+        comentario.setTexto(textoLimpo);
+        return comentarioRepository.save(comentario);
+    }
+
+    public void deletar(Long transacaoId, Long comentarioId) {
+        Comentario comentario = buscarNaTransacao(transacaoId, comentarioId);
+        comentarioRepository.delete(comentario);
     }
 }

@@ -5,6 +5,9 @@ import br.edu.ifpb.pweb2.spendwise.repository.CategoriaRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import java.util.List;
 
@@ -65,5 +68,24 @@ public class CategoriaService {
             return "INVESTIMENTO";
         }
         return valor;
+    }
+    public Map<String, List<Categoria>> listarAtivasPorNatureza() {
+        Map<String, List<Categoria>> grupos = new LinkedHashMap<>();
+        grupos.put("Entradas", new ArrayList<>());
+        grupos.put("Saídas", new ArrayList<>());
+        grupos.put("Investimentos", new ArrayList<>());
+
+        for (Categoria categoria : listarAtivas()) {
+            String grupo = switch (normalizarNatureza(categoria.getNatureza())) {
+                case "ENTRADA" -> "Entradas";
+                case "SAIDA" -> "Saídas";
+                case "INVESTIMENTO" -> "Investimentos";
+                case null, default -> "Sem classificação";
+            };
+
+            grupos.computeIfAbsent(grupo, chave -> new ArrayList<>()).add(categoria);
+        }
+
+        return grupos;
     }
 }

@@ -5,6 +5,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.edu.ifpb.pweb2.spendwise.model.Comentario;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,6 +19,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.edu.ifpb.pweb2.spendwise.enums.TipoConta;
 import br.edu.ifpb.pweb2.spendwise.model.Categoria;
@@ -133,6 +137,7 @@ public class CorrentistaController {
             model.addAttribute("mensagemErro", e.getMessage());
             return "correntista/correntistaNaoEncontrado";
         }
+
 
         model.addAttribute("contaForm", new Conta());
         model.addAttribute("id", id);
@@ -365,8 +370,8 @@ public class CorrentistaController {
             model.addAttribute("transacaoForm", new Transacao());
             model.addAttribute("conta", conta);
             model.addAttribute("correntistaId", correntistaId);
-            model.addAttribute("categorias", categoriaService.listarAtivas());
-            model.addAttribute("comentarioTexto", "");
+            model.addAttribute("categoriasPorNatureza", categoriaService.listarAtivasPorNatureza());
+
 
             return "correntista/cadastroTransacao";
 
@@ -384,7 +389,6 @@ public class CorrentistaController {
             @Valid @ModelAttribute("transacaoForm") Transacao transacao,
             BindingResult bindingResult,
             @RequestParam(required = false) Long categoriaId,
-            @RequestParam(value = "comentarioTexto", required = false) String comentarioTexto,
             Model model) {
 
         verificarAcesso(correntistaId, authentication);
@@ -403,9 +407,8 @@ public class CorrentistaController {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("conta", conta);
                 model.addAttribute("correntistaId", correntistaId);
-                model.addAttribute("categorias", categoriaService.listarAtivas());
+                model.addAttribute("categoriasPorNatureza", categoriaService.listarAtivasPorNatureza());
                 model.addAttribute("categoriaId", categoriaId);
-                model.addAttribute("comentarioTexto", comentarioTexto);
 
                 return "correntista/cadastroTransacao";
             }
@@ -420,12 +423,7 @@ public class CorrentistaController {
             transacao.setConta(conta);
             transacao.setCategoria(categoria);
 
-            Transacao transacaoSalva = transacaoService.salvar(transacao);
-            Long transacaoIdSalva = transacaoSalva != null ? transacaoSalva.getId() : transacao.getId();
-
-            if (comentarioTexto != null && !comentarioTexto.isBlank() && transacaoIdSalva != null) {
-                comentarioService.salvar(transacaoIdSalva, comentarioTexto);
-            }
+            transacaoService.salvar(transacao);
 
             return "redirect:/correntista/" + correntistaId + "/conta/" + contaId;
 
@@ -441,7 +439,6 @@ public class CorrentistaController {
             model.addAttribute("correntistaId", correntistaId);
             model.addAttribute("categorias", categoriaService.listarAtivas());
             model.addAttribute("categoriaId", categoriaId);
-            model.addAttribute("comentarioTexto", comentarioTexto);
 
             return "correntista/cadastroTransacao";
         }
@@ -464,7 +461,6 @@ public class CorrentistaController {
 
             Transacao transacao = buscarTransacaoDaConta(transacaoId, conta);
 
-            var comentario = comentarioService.buscarPorTransacao(transacaoId);
 
             model.addAttribute("transacaoForm", transacao);
             model.addAttribute("transacaoId", transacaoId);
@@ -474,8 +470,6 @@ public class CorrentistaController {
             model.addAttribute("categoriaId",
                     transacao.getCategoria() != null ? transacao.getCategoria().getId() : null);
 
-            model.addAttribute("comentarioTexto",
-                    comentario.map(comentarioAtual -> comentarioAtual.getTexto()).orElse(""));
 
             return "correntista/editarTransacao";
 
@@ -494,7 +488,6 @@ public class CorrentistaController {
             @Valid @ModelAttribute("transacaoForm") Transacao transacao,
             BindingResult bindingResult,
             @RequestParam(required = false) Long categoriaId,
-            @RequestParam(value = "comentarioTexto", required = false) String comentarioTexto,
             Model model) {
 
         verificarAcesso(correntistaId, authentication);
@@ -521,7 +514,6 @@ public class CorrentistaController {
                 model.addAttribute("correntistaId", correntistaId);
                 model.addAttribute("categorias", listarCategoriasParaEdicao(transacaoExistente.getCategoria()));
                 model.addAttribute("categoriaId", categoriaId);
-                model.addAttribute("comentarioTexto", comentarioTexto);
 
                 return "correntista/editarTransacao";
             }
@@ -542,19 +534,6 @@ public class CorrentistaController {
 
             transacaoService.salvar(transacaoExistente);
 
-            var comentarioOpt = comentarioService.buscarPorTransacao(transacaoId);
-
-            if (comentarioOpt.isPresent()) {
-                if (comentarioTexto == null || comentarioTexto.isBlank()) {
-                    comentarioService.deletar(comentarioOpt.get().getId());
-                } else {
-                    comentarioService.atualizar(comentarioOpt.get().getId(), comentarioTexto);
-                }
-
-            } else if (comentarioTexto != null && !comentarioTexto.isBlank()) {
-                comentarioService.salvar(transacaoId, comentarioTexto);
-            }
-
             return "redirect:/correntista/" + correntistaId + "/conta/" + contaId;
 
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -570,9 +549,148 @@ public class CorrentistaController {
             model.addAttribute("correntistaId", correntistaId);
             model.addAttribute("categorias", listarCategoriasParaEdicao(transacaoExistente.getCategoria()));
             model.addAttribute("categoriaId", categoriaId);
-            model.addAttribute("comentarioTexto", comentarioTexto);
 
             return "correntista/editarTransacao";
         }
+    }
+
+
+    private Transacao acessarTransacao(Long correntistaId, Long contaId,
+                                       Long transacaoId, Authentication authentication) {
+        verificarAcesso(correntistaId, authentication);
+
+        try {
+            Conta conta = buscarContaDoCorrentista(contaId, correntistaId);
+            return buscarTransacaoDaConta(transacaoId, conta);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        }
+    }
+
+    @GetMapping("/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/comentarios")
+    public String listarComentarios(
+            @PathVariable Long correntistaId,
+            @PathVariable Long contaId,
+            @PathVariable Long transacaoId,
+            @RequestParam(name = "editar", required = false) Long comentarioId,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            Authentication authentication,
+            Model model) {
+
+        Transacao transacao = acessarTransacao(correntistaId, contaId, transacaoId, authentication);
+
+        int numeroPagina = Math.max(page, 0);
+        int tamanhoPagina = 3;
+        var pagina = comentarioService.listarPorTransacao(
+                transacaoId, PageRequest.of(numeroPagina, tamanhoPagina));
+
+        int ultimaPagina = Math.max(pagina.getTotalPages() - 1, 0);
+        if (numeroPagina > ultimaPagina) {
+            pagina = comentarioService.listarPorTransacao(
+                    transacaoId, PageRequest.of(ultimaPagina, tamanhoPagina));
+        }
+
+        model.addAttribute("correntistaId", correntistaId);
+        model.addAttribute("contaId", contaId);
+        model.addAttribute("transacao", transacao);
+        model.addAttribute("comentarios", pagina.getContent());
+        model.addAttribute("pagina", pagina);
+
+        Comentario formulario = new Comentario();
+
+        if (comentarioId != null) {
+            try {
+                Comentario comentario = comentarioService.buscarNaTransacao(transacaoId, comentarioId);
+                model.addAttribute("comentarioEmEdicao", comentario);
+                formulario.setTexto(comentario.getTexto());
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+            }
+        }
+
+        if (!model.containsAttribute("comentarioForm")) {
+            model.addAttribute("comentarioForm", formulario);
+        }
+
+        return "correntista/comentarios";
+    }
+
+    @PostMapping("/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/comentarios")
+    public String adicionarComentario(
+            @PathVariable Long correntistaId,
+            @PathVariable Long contaId,
+            @PathVariable Long transacaoId,
+            @Valid @ModelAttribute("comentarioForm") Comentario formulario,
+            BindingResult bindingResult,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        acessarTransacao(correntistaId, contaId, transacaoId, authentication);
+
+        if (bindingResult.hasErrors()) {
+            return listarComentarios(correntistaId, contaId, transacaoId,
+                    null, page, authentication, model);
+        }
+
+        try {
+            comentarioService.salvar(transacaoId, formulario.getTexto());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        }
+
+        redirectAttributes.addAttribute("page", Math.max(page, 0));
+        return "redirect:/correntista/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/comentarios";
+    }
+
+    @PostMapping("/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/comentarios/{comentarioId}/editar")
+    public String editarComentario(
+            @PathVariable Long correntistaId,
+            @PathVariable Long contaId,
+            @PathVariable Long transacaoId,
+            @PathVariable Long comentarioId,
+            @Valid @ModelAttribute("comentarioForm") Comentario formulario,
+            BindingResult bindingResult,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        acessarTransacao(correntistaId, contaId, transacaoId, authentication);
+
+        if (bindingResult.hasErrors()) {
+            return listarComentarios(correntistaId, contaId, transacaoId,
+                    comentarioId, page, authentication, model);
+        }
+
+        try {
+            comentarioService.atualizar(transacaoId, comentarioId, formulario.getTexto());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        }
+
+        redirectAttributes.addAttribute("page", Math.max(page, 0));
+        return "redirect:/correntista/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/comentarios";
+    }
+
+    @PostMapping("/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/comentarios/{comentarioId}/excluir")
+    public String excluirComentario(
+            @PathVariable Long correntistaId,
+            @PathVariable Long contaId,
+            @PathVariable Long transacaoId,
+            @PathVariable Long comentarioId,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            Authentication authentication, RedirectAttributes redirectAttributes) {
+
+        acessarTransacao(correntistaId, contaId, transacaoId, authentication);
+
+        try {
+            comentarioService.deletar(transacaoId, comentarioId);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        }
+        redirectAttributes.addAttribute("page", Math.max(page, 0));
+        return "redirect:/correntista/{correntistaId}/conta/{contaId}/transacao/{transacaoId}/comentarios";
     }
 }
